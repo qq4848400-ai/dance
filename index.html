@@ -12,9 +12,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"PingFang TC"
 h1{font-size:34px;text-align:center;margin:18px 0 20px}
 #pw{position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1}
 #pw iframe,#p{position:absolute;inset:0;width:100%;height:100%}
-#gear{position:fixed;top:12px;right:12px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;z-index:5}
-#cfg{position:fixed;top:58px;right:12px;background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px #0008;display:none;z-index:5;color:var(--mute);font-size:14px}
-#cfg.op{display:block}
+h1{position:relative}#ver{position:absolute;right:0;bottom:6px;font-size:12px;font-weight:400;color:var(--mute)}
+.pg{grid-column:1/-1;display:none;align-items:center;gap:10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:6px}
+.on .pg{display:flex}
+.pg input{flex:1;accent-color:var(--acc);height:28px;cursor:pointer}
 ol{list-style:none;padding:0;display:grid;gap:8px}
 li{background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:28px 1fr 30px;gap:4px 8px;align-items:center}
 li.on{background:var(--on);outline:2px solid var(--acc)}
@@ -30,9 +31,7 @@ li b{color:var(--acc)}li small{grid-column:2;color:var(--mute);font-size:14px}
 .tst{background:var(--card);border-radius:16px;padding:22px 28px;font-size:20px;font-weight:700;box-shadow:0 10px 30px #000a}
 @media(prefers-reduced-motion:reduce){.pl .eq i{animation:none}}
 </style></head><body>
-<button id="gear" aria-label="設定">⚙</button>
-<div id="cfg"><div id="ver">Ver 2　2026/12/3 17:26</div></div>
-<h1>♾️ 當下之舞</h1>
+<h1>♾️ 當下之舞<span id="ver">Ver 3　2026/12/3 17:32</span></h1>
 <div id="pw"><div id="p"></div></div>
 <ol id="list"></ol>
 <script>
@@ -57,7 +56,7 @@ const S=[
 const $=id=>document.getElementById(id);
 let cur=-1,player,ready=false,st=-1;
 const L=$('list'),V=$('ver').textContent.match(/Ver \d+/)[0];
-L.innerHTML=S.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${s[1]}</span><div class="eq"><span>▶</span><i></i><i></i><i></i></div>${s[2]?`<small>${s[2]}</small>`:''}</li>`).join('');
+L.innerHTML=S.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${s[1]}</span><div class="eq"><span>▶</span><i></i><i></i><i></i></div>${s[2]?`<small>${s[2]}</small>`:''}<div class="pg"><span class="tc">00:00</span><input type="range" min="0" max="0" value="0" step="1"><span class="td">00:00</span></div></li>`).join('');
 const lis=[...L.children];
 function mark(){lis.forEach((li,k)=>{li.classList.toggle('on',k===cur);li.classList.toggle('pl',k===cur&&st===1)})}
 function play(i){
@@ -66,8 +65,14 @@ function play(i){
 }
 L.onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;
   if(i===cur&&ready){st===1?player.pauseVideo():player.playVideo()}else play(i)};
-$('gear').onclick=e=>{e.stopPropagation();$('cfg').classList.toggle('op')};
-document.addEventListener('click',e=>{if(!$('cfg').contains(e.target))$('cfg').classList.remove('op')});
+const f=x=>{x=Math.max(0,Math.floor(x||0));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+let drag=false;
+L.addEventListener('click',e=>{if(e.target.closest('.pg'))e.stopPropagation()},true);
+L.addEventListener('input',e=>{if(e.target.type!=='range')return;drag=true;e.target.closest('.pg').querySelector('.tc').textContent=f(e.target.value)});
+L.addEventListener('change',e=>{if(e.target.type!=='range'||!ready)return;player.seekTo(+e.target.value,true);drag=false});
+setInterval(()=>{if(cur<0||!ready||drag||!player.getDuration)return;const g=lis[cur].querySelector('.pg'),r=g.querySelector('input');
+  let d=player.getDuration()||0;if(S[cur][3])d=Math.min(d||S[cur][3],S[cur][3]);const c=player.getCurrentTime()||0;
+  r.max=Math.floor(d);r.value=Math.floor(c);g.querySelector('.tc').textContent=f(c);g.querySelector('.td').textContent=f(d)},500);
 window.onYouTubeIframeAPIReady=()=>{
   player=new YT.Player('p',{playerVars:{playsinline:1,rel:0},events:{
     onReady:()=>{ready=true},
