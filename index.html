@@ -20,7 +20,7 @@ ol{list-style:none;padding:0;display:grid;gap:8px}
 li{background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:28px 1fr 30px;gap:4px 8px;align-items:center}
 li.on{background:var(--on);outline:2px solid var(--acc)}
 li b{color:var(--acc)}li small{grid-column:2;color:var(--mute);font-size:14px}
-.eq{grid-row:1/span 2;grid-column:3;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:2px;color:var(--mute);font-size:12px}
+.eq{grid-row:1/span 2;grid-column:3;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:2px;color:var(--acc);border:2px solid var(--acc);font-size:12px;padding-left:2px}
 .on .eq{background:var(--acc);color:#241500}
 .eq i{width:3px;height:12px;background:#241500;border-radius:2px;display:none}
 .pl .eq i{display:block;animation:w .8s ease-in-out infinite}
@@ -31,7 +31,7 @@ li b{color:var(--acc)}li small{grid-column:2;color:var(--mute);font-size:14px}
 .tst{background:var(--card);border-radius:16px;padding:22px 28px;font-size:20px;font-weight:700;box-shadow:0 10px 30px #000a}
 @media(prefers-reduced-motion:reduce){.pl .eq i{animation:none}}
 </style></head><body>
-<h1>♾️ 當下之舞<span id="ver">Ver 5</span></h1>
+<h1>♾️ 當下之舞<span id="ver">Ver 6</span></h1>
 <div id="pw"><div id="p"></div></div>
 <ol id="list"></ol>
 <script>
