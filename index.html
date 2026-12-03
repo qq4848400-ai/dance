@@ -22,12 +22,14 @@ ol{list-style:none;padding:0;display:grid;gap:8px}
 li{background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:28px 1fr 30px;gap:4px 8px;align-items:center}
 li.on{background:var(--on);outline:2px solid var(--acc)}
 li b{color:var(--acc)}li small{grid-column:2;color:var(--mute);font-size:14px}
-.eq{grid-row:1/span 2;grid-column:3;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:2px;color:var(--acc);border:2px solid var(--acc);font-size:12px;padding-left:2px}
+.eq{grid-row:1/span 2;grid-column:3;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:2px;color:var(--acc);border:2px solid var(--acc);font-size:12px}
 .on .eq{background:var(--acc);color:#241500}
 .eq i{width:3px;height:12px;background:#241500;border-radius:2px;display:none}
 .pl .eq i{display:block;animation:w .8s ease-in-out infinite}
 .pl .eq i:nth-child(2){animation-delay:-.3s}.pl .eq i:nth-child(3){animation-delay:-.6s}
-.pl .eq span{display:none}
+.eq s{width:0;height:0;border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.pa .eq s{width:10px;height:12px;border:0;border-left:3.5px solid;border-right:3.5px solid;margin:0}
+.pl .eq s{display:none}
 @keyframes w{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 .ld .eq{animation:pu .9s ease-in-out infinite}
 @keyframes pu{50%{opacity:.45;transform:scale(.88)}}
@@ -36,7 +38,7 @@ li b{color:var(--acc)}li small{grid-column:2;color:var(--mute);font-size:14px}
 .tst{background:var(--card);border-radius:16px;padding:22px 28px;font-size:20px;font-weight:700;box-shadow:0 10px 30px #000a}
 @media(prefers-reduced-motion:reduce){.pl .eq i{animation:none}}
 </style></head><body>
-<h1>♾️ 當下之舞<span id="ver">Ver 8</span></h1>
+<h1>♾️ 當下之舞<span id="ver">Ver 9</span></h1>
 <div id="pw"><div id="p"></div></div>
 <ol id="list"></ol>
 <script>
@@ -61,9 +63,9 @@ const S=[
 const $=id=>document.getElementById(id);
 let cur=-1,player,ready=false,st=-1,pend=null;
 const L=$('list'),V=$('ver').textContent.match(/Ver \d+/)[0];
-L.innerHTML=S.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${s[1]}</span><div class="eq"><span>▶</span><i></i><i></i><i></i></div>${s[2]?`<small>${s[2]}</small>`:''}<div class="pg"><span class="tc">00:00</span><input type="range" min="0" max="0" value="0" step="1"><span class="td">00:00</span></div></li>`).join('');
+L.innerHTML=S.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${s[1]}</span><div class="eq"><s></s><i></i><i></i><i></i></div>${s[2]?`<small>${s[2]}</small>`:''}<div class="pg"><span class="tc">00:00</span><input type="range" min="0" max="0" value="0" step="1"><span class="td">00:00</span></div></li>`).join('');
 const lis=[...L.children];
-function mark(){lis.forEach((li,k)=>{li.classList.toggle('on',k===cur);li.classList.toggle('pl',k===cur&&st===1);li.classList.toggle('ld',k===cur&&(st===3||st===-1||st===5));li.querySelector('.eq span').textContent=k===cur&&st===2?'⏸':'▶'})}
+function mark(){lis.forEach((li,k)=>{li.classList.toggle('on',k===cur);li.classList.toggle('pl',k===cur&&st===1);li.classList.toggle('ld',k===cur&&(st===3||st===-1||st===5));li.classList.toggle('pa',k===cur&&st===2)})}
 function play(i){
   cur=i;const s=S[i],o={videoId:s[0],startSeconds:s[4]||0};if(s[3])o.endSeconds=s[3];
   st=3;mark();if(ready)player.loadVideoById(o);else pend=o;
