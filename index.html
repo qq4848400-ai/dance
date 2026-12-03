@@ -38,7 +38,7 @@ li b{color:var(--acc)}li small{grid-column:2;color:var(--mute);font-size:14px}
 .tst{background:var(--card);border-radius:16px;padding:22px 28px;font-size:20px;font-weight:700;box-shadow:0 10px 30px #000a}
 @media(prefers-reduced-motion:reduce){.pl .eq i{animation:none}}
 </style></head><body>
-<h1>♾️ 當下之舞<span id="ver">Ver 9</span></h1>
+<h1>♾️ 當下之舞<span id="ver">Ver 10</span></h1>
 <div id="pw"><div id="p"></div></div>
 <ol id="list"></ol>
 <script>
@@ -61,17 +61,17 @@ const S=[
 ['sRTpQIKch2g','岩石能量舞之禪',''],
 ['kP4aetVLwVo','一切都好 一起動起來應援曲','']];
 const $=id=>document.getElementById(id);
-let cur=-1,player,ready=false,st=-1,pend=null;
+let cur=-1,player,ready=false,st=-1,pend=null,res=false;
 const L=$('list'),V=$('ver').textContent.match(/Ver \d+/)[0];
 L.innerHTML=S.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${s[1]}</span><div class="eq"><s></s><i></i><i></i><i></i></div>${s[2]?`<small>${s[2]}</small>`:''}<div class="pg"><span class="tc">00:00</span><input type="range" min="0" max="0" value="0" step="1"><span class="td">00:00</span></div></li>`).join('');
 const lis=[...L.children];
-function mark(){lis.forEach((li,k)=>{li.classList.toggle('on',k===cur);li.classList.toggle('pl',k===cur&&st===1);li.classList.toggle('ld',k===cur&&(st===3||st===-1||st===5));li.classList.toggle('pa',k===cur&&st===2)})}
+function mark(){lis.forEach((li,k)=>{li.classList.toggle('on',k===cur);const rp=res&&(st===3||st===-1);li.classList.toggle('pl',k===cur&&(st===1||rp));li.classList.toggle('ld',k===cur&&!rp&&(st===3||st===-1||st===5));li.classList.toggle('pa',k===cur&&st===2)})}
 function play(i){
-  cur=i;const s=S[i],o={videoId:s[0],startSeconds:s[4]||0};if(s[3])o.endSeconds=s[3];
+  cur=i;res=false;const s=S[i],o={videoId:s[0],startSeconds:s[4]||0};if(s[3])o.endSeconds=s[3];
   st=3;mark();if(ready)player.loadVideoById(o);else pend=o;
 }
 L.onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;
-  if(i===cur&&ready){st===1?player.pauseVideo():player.playVideo()}else play(i)};
+  if(i===cur&&ready){if(st===1){st=2;mark();player.pauseVideo()}else{res=true;st=1;mark();player.playVideo()}}else play(i)};
 const f=x=>{x=Math.max(0,Math.floor(x||0));return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 let drag=false;
 L.addEventListener('click',e=>{if(e.target.closest('.pg'))e.stopPropagation()},true);
@@ -84,7 +84,7 @@ setInterval(()=>{if(cur<0||!ready||drag||document.hidden||st!==1&&st!==2||!playe
 window.onYouTubeIframeAPIReady=()=>{
   player=new YT.Player('p',{playerVars:{playsinline:1,rel:0},events:{
     onReady:()=>{ready=true;if(pend){player.loadVideoById(pend);pend=null}},
-    onStateChange:e=>{st=e.data;mark();if(e.data===0&&cur>=0)play(cur)}}});
+    onStateChange:e=>{if(e.data!==3&&e.data!==-1)res=false;st=e.data;mark();if(e.data===0&&cur>=0)play(cur)}}});
 };
 if(window.YT&&YT.Player)onYouTubeIframeAPIReady();
 /* 自動更新 */
