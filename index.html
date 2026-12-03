@@ -31,7 +31,7 @@ li b{color:var(--acc)}li small{grid-column:2;color:var(--mute);font-size:14px}
 .tst{background:var(--card);border-radius:16px;padding:22px 28px;font-size:20px;font-weight:700;box-shadow:0 10px 30px #000a}
 @media(prefers-reduced-motion:reduce){.pl .eq i{animation:none}}
 </style></head><body>
-<h1>♾️ 當下之舞<span id="ver">Ver 6</span></h1>
+<h1>♾️ 當下之舞<span id="ver">Ver 7</span></h1>
 <div id="pw"><div id="p"></div></div>
 <ol id="list"></ol>
 <script>
@@ -44,7 +44,7 @@ const S=[
 ['BddSN2jNS9E','絲綢之路','慢下來，感受內心的寧靜、珍惜眼前的每一刻'],
 ['jM8dCGIm6yc','開戰舞','陽性力量、啟動陽能量、適用上班前'],
 ['lyr9Jzxk_RI','收戰舞','陰能量 統合、整理、沈澱、適合下班後'],
-['MfXioKylIik','寧靜療癒之舞－彩虹的顏色','寧靜、療癒、適合睡覺前'],
+['MfXioKylIik','寧靜療癒之舞－彩虹的顏色','寧靜、療癒、適合睡覺前',0,6],
 ['8kQZHYbZkLs','重生之舞－老鷹之歌','有破壞才有建設，告別過去不好的自己、活出全新的自己'],
 ['cw93HyeOTeQ','Alan Walker – The Brooklyn Mirage','只播 0–15 分',900],
 ['SqPoYspKcoc','大草原接地氣前跳',''],
@@ -58,9 +58,9 @@ let cur=-1,player,ready=false,st=-1;
 const L=$('list'),V=$('ver').textContent.match(/Ver \d+/)[0];
 L.innerHTML=S.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${s[1]}</span><div class="eq"><span>▶</span><i></i><i></i><i></i></div>${s[2]?`<small>${s[2]}</small>`:''}<div class="pg"><span class="tc">00:00</span><input type="range" min="0" max="0" value="0" step="1"><span class="td">00:00</span></div></li>`).join('');
 const lis=[...L.children];
-function mark(){lis.forEach((li,k)=>{li.classList.toggle('on',k===cur);li.classList.toggle('pl',k===cur&&st===1)})}
+function mark(){lis.forEach((li,k)=>{li.classList.toggle('on',k===cur);li.classList.toggle('pl',k===cur&&st===1);li.querySelector('.eq span').textContent=k===cur&&st===2?'⏸':'▶'})}
 function play(i){
-  cur=i;const s=S[i],o={videoId:s[0],startSeconds:0};if(s[3])o.endSeconds=s[3];
+  cur=i;const s=S[i],o={videoId:s[0],startSeconds:s[4]||0};if(s[3])o.endSeconds=s[3];
   st=3;mark();if(ready)player.loadVideoById(o);
 }
 L.onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;
@@ -69,9 +69,9 @@ const f=x=>{x=Math.max(0,Math.floor(x||0));return String(Math.floor(x/60)).padSt
 let drag=false;
 L.addEventListener('click',e=>{if(e.target.closest('.pg'))e.stopPropagation()},true);
 L.addEventListener('input',e=>{if(e.target.type!=='range')return;drag=true;e.target.closest('.pg').querySelector('.tc').textContent=f(e.target.value)});
-L.addEventListener('change',e=>{if(e.target.type!=='range'||!ready)return;player.seekTo(+e.target.value,true);drag=false});
+L.addEventListener('change',e=>{if(e.target.type!=='range'||!ready)return;player.seekTo(+e.target.value+(S[cur][4]||0),true);drag=false});
 setInterval(()=>{if(cur<0||!ready||drag||!player.getDuration)return;const g=lis[cur].querySelector('.pg'),r=g.querySelector('input');
-  let d=player.getDuration()||0;if(S[cur][3])d=Math.min(d||S[cur][3],S[cur][3]);const c=player.getCurrentTime()||0;
+  let d=player.getDuration()||0;if(S[cur][3])d=Math.min(d||S[cur][3],S[cur][3]);const o=S[cur][4]||0;d-=o;const c=(player.getCurrentTime()||0)-o;
   r.max=Math.floor(d);r.value=Math.floor(c);g.querySelector('.tc').textContent=f(c);g.querySelector('.td').textContent=f(d)},500);
 window.onYouTubeIframeAPIReady=()=>{
   player=new YT.Player('p',{playerVars:{playsinline:1,rel:0},events:{
