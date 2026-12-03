@@ -3,27 +3,37 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no,date=no">
 <title>當下之舞</title>
 <style>
 :root{--bg:#120d1c;--card:#1e1630;--ink:#f3eefc;--mute:#a99cc4;--acc:#ffb347;--on:#2c2047}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;padding:16px;max-width:640px;margin:auto}
-h1{font-size:26px;margin:4px 0 12px}
+h1{font-size:34px;text-align:center;margin:18px 0 20px}
 #pw{position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1}
 #pw iframe,#p{position:absolute;inset:0;width:100%;height:100%}
-#now{margin:4px 0 8px;font-size:20px;font-weight:600;min-height:24px}
-.bar{display:flex;gap:8px;margin-bottom:14px}
-button{font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
-#mode{flex:1;background:var(--acc);color:#241500;font-weight:700}
+#gear{position:fixed;top:12px;right:12px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer;z-index:5}
+#cfg{position:fixed;top:58px;right:12px;background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px #0008;display:none;z-index:5;color:var(--mute);font-size:14px}
+#cfg.op{display:block}
 ol{list-style:none;padding:0;display:grid;gap:8px}
-li{background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:4px 8px}
+li{background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:28px 1fr 30px;gap:4px 8px;align-items:center}
 li.on{background:var(--on);outline:2px solid var(--acc)}
 li b{color:var(--acc)}li small{grid-column:2;color:var(--mute);font-size:14px}
+.eq{grid-row:1/span 2;grid-column:3;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:2px;color:var(--mute);font-size:12px}
+.on .eq{background:var(--acc);color:#241500}
+.eq i{width:3px;height:12px;background:#241500;border-radius:2px;display:none}
+.pl .eq i{display:block;animation:w .8s ease-in-out infinite}
+.pl .eq i:nth-child(2){animation-delay:-.3s}.pl .eq i:nth-child(3){animation-delay:-.6s}
+.pl .eq span{display:none}
+@keyframes w{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.tsb{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:9}
+.tst{background:var(--card);border-radius:16px;padding:22px 28px;font-size:20px;font-weight:700;box-shadow:0 10px 30px #000a}
+@media(prefers-reduced-motion:reduce){.pl .eq i{animation:none}}
 </style></head><body>
+<button id="gear" aria-label="設定">⚙</button>
+<div id="cfg"><div id="ver">Ver 2　2026/12/3 17:26</div></div>
 <h1>♾️ 當下之舞</h1>
 <div id="pw"><div id="p"></div></div>
-<div id="now">點一首歌開始</div>
-<div class="bar"><button id="prev">⏮</button><button id="mode"></button><button id="next">⏭</button></div>
 <ol id="list"></ol>
 <script>
 {
@@ -45,28 +55,36 @@ const S=[
 ['sRTpQIKch2g','岩石能量舞之禪',''],
 ['kP4aetVLwVo','一切都好 一起動起來應援曲','']];
 const $=id=>document.getElementById(id);
-let cur=-1,player,ready=false,mode='one';
-try{mode=localStorage.getItem('danceMode')||'one'}catch(e){}
-const L=$('list');
-L.innerHTML=S.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${s[1]}</span>${s[2]?`<small>${s[2]}</small>`:''}</li>`).join('');
-const showMode=()=>{$('mode').textContent=mode==='one'?'🔂 單曲循環':'🔁 清單循環'};showMode();
+let cur=-1,player,ready=false,st=-1;
+const L=$('list'),V=$('ver').textContent.match(/Ver \d+/)[0];
+L.innerHTML=S.map((s,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${s[1]}</span><div class="eq"><span>▶</span><i></i><i></i><i></i></div>${s[2]?`<small>${s[2]}</small>`:''}</li>`).join('');
+const lis=[...L.children];
+function mark(){lis.forEach((li,k)=>{li.classList.toggle('on',k===cur);li.classList.toggle('pl',k===cur&&st===1)})}
 function play(i){
-  cur=(i+S.length)%S.length;const s=S[cur];
-  document.querySelectorAll('li').forEach((li,k)=>li.classList.toggle('on',k===cur));
-  $('now').textContent='▶ '+(cur+1)+'. '+s[1];
-  const o={videoId:s[0],startSeconds:0};if(s[3])o.endSeconds=s[3];
-  if(ready)player.loadVideoById(o);
+  cur=i;const s=S[i],o={videoId:s[0],startSeconds:0};if(s[3])o.endSeconds=s[3];
+  st=3;mark();if(ready)player.loadVideoById(o);
 }
-L.onclick=e=>{const li=e.target.closest('li');if(li)play(+li.dataset.i)};
-$('prev').onclick=()=>play(cur<0?0:cur-1);
-$('next').onclick=()=>play(cur+1);
-$('mode').onclick=()=>{mode=mode==='one'?'all':'one';showMode();try{localStorage.setItem('danceMode',mode)}catch(e){}};
+L.onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;
+  if(i===cur&&ready){st===1?player.pauseVideo():player.playVideo()}else play(i)};
+$('gear').onclick=e=>{e.stopPropagation();$('cfg').classList.toggle('op')};
+document.addEventListener('click',e=>{if(!$('cfg').contains(e.target))$('cfg').classList.remove('op')});
 window.onYouTubeIframeAPIReady=()=>{
   player=new YT.Player('p',{playerVars:{playsinline:1,rel:0},events:{
     onReady:()=>{ready=true},
-    onStateChange:e=>{if(e.data===0&&cur>=0)play(mode==='one'?cur:cur+1)}}});
+    onStateChange:e=>{st=e.data;mark();if(e.data===0&&cur>=0)play(cur)}}});
 };
 const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.body.appendChild(t);
+/* 自動更新 */
+let pv=null;try{pv=localStorage.getItem('dance-ver');localStorage.setItem('dance-ver',V)}catch(e){}
+if(pv&&pv!==V){const b=document.createElement('div');b.className='tsb';b.innerHTML=`<div class="tst">♾️ 已更新到 ${V}</div>`;
+  const x=()=>b.remove();b.onclick=x;setTimeout(x,3500);document.body.appendChild(b)}
+async function chk(){
+  if(st===1||st===3)return;
+  try{const h=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text();
+    const m=h.match(/Ver \d+/);if(m&&m[0]!==V)location.replace(location.pathname+'?u='+Date.now())}catch(e){}
+}
+setTimeout(chk,5000);setInterval(chk,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
 }
 </script>
 </body></html>
